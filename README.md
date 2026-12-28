@@ -1,8 +1,4 @@
-# ThermoTune internship · WIP import preview (starter)
-
-Starter project for the dyehouse WIP import preview assignment. Read [ASSIGNMENT.md](ASSIGNMENT.md) first. Its API contract and workbook rules are the source of truth.
-
-> **Candidates:** don't fork this repository or open a PR against it. Choose **Use this template → Create a new repository**, make it **Private** under your own account, and add `tt-radershan` as a collaborator. Then work on a branch and open your PR inside your own repository. Full steps are in [ASSIGNMENT.md › Set up your repository](ASSIGNMENT.md#set-up-your-repository).
+# WIP import preview (starter)
 
 | Path | What's there |
 |---|---|
