@@ -4,8 +4,6 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 
-const API_URL = "http://127.0.0.1:8000";
-
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +20,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/login`, {
+      const response = await fetch("api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -49,7 +47,7 @@ export default function LoginPage() {
 
       // Verify that the backend session is available.
       const meResponse = await fetch(
-        `${API_URL}/api/auth/me`,
+        "api/auth/me",
         {
           method: "GET",
           credentials: "include",

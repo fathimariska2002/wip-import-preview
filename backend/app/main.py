@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import get_db
-from app.models import ValidationHistory, ValidationError, ActivityLog
+from app.models import Admin, ValidationHistory, ValidationError, ActivityLog
 
 from app.wip_validator import (
     WorkbookValidationError,
@@ -21,7 +21,7 @@ from app.wip_validator import (
     generate_error_report,
     validate_workbook,
 )
-from app.auth import router as auth_router
+from app.auth import get_current_admin, router as auth_router
 
 
 FRONTEND_ORIGIN = os.getenv(
@@ -73,6 +73,7 @@ def save_validation_history(
     db: Session,
     file_name: str,
     result: dict,
+    admin_id: int,
 ):
     """Save a successful workbook validation to PostgreSQL."""
 
@@ -89,6 +90,7 @@ def save_validation_history(
     )
 
     history = ValidationHistory(
+        admin_id=admin_id,
         file_name=file_name,
         total_rows=total_rows,
         valid_rows=valid_rows,
@@ -132,6 +134,7 @@ def save_validation_history(
         db.add(validation_error)
 
     activity = ActivityLog(
+        admin_id=admin_id,
         action="Workbook Validated",
         description=(
             f"Validated {file_name}: "
@@ -227,6 +230,7 @@ def health() -> dict:
 async def preview_wip_import(
     file: UploadFile | None = File(default=None),
     db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
 ):
     """Validate an uploaded workbook and save its history."""
 
@@ -254,6 +258,7 @@ async def preview_wip_import(
             db=db,
             file_name=file.filename,
             result=result,
+            admin_id=admin.id,
         )
 
         return JSONResponse(
@@ -292,11 +297,13 @@ async def preview_wip_import(
 def get_validation_history(
     limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
 ):
     """Return recent validation history."""
 
     records = db.scalars(
         select(ValidationHistory)
+        .where(ValidationHistory.admin_id == admin.id)
         .order_by(desc(ValidationHistory.created_at))
         .limit(limit)
     ).all()
@@ -323,12 +330,13 @@ def get_validation_history(
 def get_validation_details(
     validation_id: int,
     db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
 ):
     """Return the details and errors of a previous validation."""
 
     record = db.get(ValidationHistory, validation_id)
 
-    if record is None:
+    if record is None or record.admin_id != admin.id:
         return JSONResponse(
             status_code=404,
             content={"message": "Validation record not found."},
@@ -365,11 +373,13 @@ def get_validation_details(
 def get_recent_activity(
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
 ):
     """Return recent application activities."""
 
     activities = db.scalars(
         select(ActivityLog)
+        .where(ActivityLog.admin_id == admin.id)
         .order_by(desc(ActivityLog.created_at))
         .limit(limit)
     ).all()

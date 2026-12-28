@@ -5,6 +5,10 @@ from fastapi.testclient import TestClient
 from openpyxl import Workbook
 
 from app.main import app
+from app.auth import get_current_admin
+from app.models import Admin
+
+app.dependency_overrides[get_current_admin] = lambda: Admin(id=1, is_active=True)
 
 client = TestClient(app)
 

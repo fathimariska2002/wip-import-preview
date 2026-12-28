@@ -6,7 +6,7 @@ export async function POST() {
     message: "Logged out successfully.",
   });
 
-  response.cookies.set("wip_admin_token", "", {
+  response.cookies.set("wip_session", "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
