@@ -1,0 +1,15 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The Next.js app lives in frontend/. Paths below are relative to it.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Netlify's Next.js runtime: serves the pages, API routes and proxy.ts.
+# Declared here because detection from the repository root doesn't find the app.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
